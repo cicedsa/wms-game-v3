@@ -1,0 +1,674 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+#gr{font-family:'Courier New',monospace;background:#f0f4f8;color:#1e2d3d;border-radius:10px;padding:10px}
+.hud2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.p1hud{background:#fff;border:2px solid #2980b9;border-radius:7px;padding:7px 10px}
+.p2hud{background:#fff;border:2px solid #c0392b;border-radius:7px;padding:7px 10px}
+.hl{font-size:9px;color:#6a8faa;text-transform:uppercase;letter-spacing:1px}
+.hv{font-size:13px;font-weight:bold;margin-top:1px}
+.p1col{color:#2980b9}.p2col{color:#c0392b}
+.ok{color:#1a7a3a}.warn{color:#b7700a}.danger{color:#c0392b}
+.order-list{list-style:none;margin-top:3px}
+.oi{display:flex;align-items:center;gap:4px;font-size:10px;padding:1px 0;color:#7a9ab0}
+.oi.done{color:#27ae60;text-decoration:line-through}
+.oi.active1{color:#2980b9;font-weight:bold}
+.oi.active2{color:#c0392b;font-weight:bold}
+.oi.both{color:#8e44ad;font-weight:bold}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+.game-wrap{position:relative;background:#e8f0f8;border:1px solid #b8cfe0;border-radius:8px;overflow:hidden}
+#gc{display:block}
+.mo{position:absolute;inset:0;background:rgba(240,244,248,.95);display:flex;align-items:center;justify-content:center;z-index:10;border-radius:8px}
+.mb{background:#fff;border:1.5px solid #b8cfe0;border-radius:12px;padding:16px 22px;text-align:center;max-width:480px;width:97%}
+.mt{font-size:16px;color:#1a5276;margin-bottom:5px;font-weight:bold}
+.ms{font-size:11px;color:#5a7a9a;margin-bottom:10px;line-height:1.5}
+.sbtn{background:#1a5276;border:1px solid #0f3a55;color:#fff;padding:7px 18px;border-radius:5px;cursor:pointer;font-family:'Courier New',monospace;font-size:11px;letter-spacing:1px}
+.sbtn:hover{background:#2471a3}
+.sbtn.green{background:#1a7a3a;border-color:#145a2c}
+.sbtn.green:hover{background:#239b4e}
+.sbtn.sm{padding:5px 11px;font-size:10px}
+.sbtn.red{background:#922b21;border-color:#7b241c}
+.lbtn{background:#eaf2fb;border:1px solid #aac4dc;color:#1a5276;padding:4px 10px;border-radius:5px;cursor:pointer;font-family:'Courier New',monospace;font-size:10px}
+.lbtn:hover,.lbtn.sel{background:#d0e8f8;border-color:#1a5276;font-weight:bold}
+.mbtn{background:#eaf2fb;border:1px solid #aac4dc;color:#1a5276;padding:4px 9px;border-radius:4px;cursor:pointer;font-size:10px;font-family:'Courier New',monospace}
+.mbtn.sel{background:#1a5276;color:#fff;border-color:#0f3a55}
+.layout-btns{display:flex;gap:6px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
+.notif{position:absolute;top:6px;left:50%;transform:translateX(-50%);padding:4px 14px;border-radius:5px;font-size:11px;font-weight:bold;pointer-events:none;z-index:20;transition:opacity 0.3s;white-space:nowrap}
+.notif.err{background:#fadbd8;border:1px solid #e74c3c;color:#c0392b}
+.notif.ok1{background:#d6eaf8;border:1px solid #2980b9;color:#1a5276}
+.notif.ok2{background:#fadbd8;border:1px solid #c0392b;color:#7b241c}
+.notif.gold{background:#fef9e7;border:2px solid #d4ac0d;color:#7d6608;font-size:12px}
+.controls-hint{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+.ctrl-box{background:#fff;border:1px solid #c8d8e8;border-radius:6px;padding:6px 10px;font-size:9px;color:#4a7a9a;line-height:1.8}
+.ctrl-box.p1b{border-color:#2980b9}
+.ctrl-box.p2b{border-color:#c0392b}
+.kb{background:#f0f4f8;border:1px solid #b8cfe0;border-radius:3px;padding:1px 4px;font-size:9px;color:#1a5276}
+.rank-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+.rank-table th{background:#eaf2fb;color:#1a5276;padding:4px 6px;text-align:left;font-weight:bold;border-bottom:1px solid #c8d8e8}
+.rank-table td{padding:4px 6px;border-bottom:1px solid #edf2f7;color:#1e2d3d}
+.rank-table tr:last-child td{border-bottom:none}
+.rank-table tr.gold td{background:#fffde7;font-weight:bold}
+.rank-table tr.silver td{background:#f5f5f5}
+.rank-table tr.bronze td{background:#fdf0e6}
+.rank-table tr.me1 td{background:#d6eaf8;font-weight:bold}
+.rank-table tr.me2 td{background:#fadbd8;font-weight:bold}
+.name-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.name-box{border-radius:6px;padding:6px 8px}
+.name-box.nb1{background:#eaf4fb;border:1.5px solid #2980b9}
+.name-box.nb2{background:#fdf0ed;border:1.5px solid #c0392b}
+.name-label{font-size:9px;font-weight:bold;margin-bottom:3px}
+.nl1{color:#1a5276}.nl2{color:#922b21}
+.name-input{border:1px solid #c8d8e8;border-radius:4px;padding:4px 7px;font-family:'Courier New',monospace;font-size:11px;width:100%;color:#1a5276;background:#fff}
+.score-bar{display:flex;align-items:center;gap:6px;margin-top:5px}
+.score-fill{height:7px;border-radius:4px;transition:width 0.5s}
+.sf1{background:#2980b9}.sf2{background:#c0392b}
+.vs-badge{font-size:11px;font-weight:bold;color:#6a8faa;flex-shrink:0}
+.winner-banner{padding:10px;border-radius:8px;margin-bottom:8px;font-size:14px;font-weight:bold;text-align:center}
+.w1{background:#d6eaf8;color:#1a5276;border:1.5px solid #2980b9}
+.w2{background:#fadbd8;color:#922b21;border:1.5px solid #c0392b}
+.wd{background:#f0ecf8;color:#6c3483;border:1.5px solid #9b59b6}
+</style>
+
+<div id="gr">
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden">Warehouse Picking Game — modo multiplayer local para dois jogadores</h2>
+
+<div class="hud2">
+  <div class="p1hud">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="hl p1col" style="font-size:10px;font-weight:bold">P1 — <span id="p1-name-hud">Jogador 1</span></span>
+      <span style="font-size:10px;color:#1a5276;font-weight:bold" id="p1-score-hud">0 pts</span>
+    </div>
+    <div class="score-bar"><div class="score-fill sf1" id="p1-bar" style="width:0%"></div><span class="vs-badge">VS</span><div class="score-fill sf2" id="p2-bar" style="width:0%"></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px">
+      <div><div class="hl">Itens</div><div class="hv p1col" id="p1-items">0/0</div></div>
+      <div><div class="hl">Erros</div><div class="hv" id="p1-errors" style="color:#c0392b">0</div></div>
+    </div>
+    <div style="font-size:10px;color:#6a8faa;margin-top:2px" id="p1-wms">—</div>
+    <ul class="order-list" id="p1-list" style="max-height:52px;overflow:hidden"></ul>
+  </div>
+  <div class="p2hud">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="hl p2col" style="font-size:10px;font-weight:bold">P2 — <span id="p2-name-hud">Jogador 2</span></span>
+      <span style="font-size:10px;color:#c0392b;font-weight:bold" id="p2-score-hud">0 pts</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:4px">
+      <div><div class="hl">Itens P2</div><div class="hv p2col" id="p2-items">0/0</div></div>
+      <div><div class="hl">Erros</div><div class="hv" id="p2-errors" style="color:#c0392b">0</div></div>
+      <div><div class="hl">Prazo</div><div class="hv" id="h-deadline">—</div></div>
+    </div>
+    <div style="font-size:10px;color:#6a8faa;margin-top:2px" id="p2-wms">—</div>
+    <div style="font-size:10px;color:#6a8faa;margin-top:2px">Tempo: <span id="h-timer" style="color:#1a5276;font-weight:bold">00:00</span> &nbsp;|&nbsp; Modo: <span id="h-mode" style="color:#e67e22;font-weight:bold">—</span></div>
+  </div>
+</div>
+
+<div class="game-wrap">
+  <canvas id="gc" width="656" height="390"></canvas>
+  <div id="notif" class="notif" style="opacity:0"></div>
+
+  <div class="mo" id="mo-start">
+    <div class="mb">
+      <div class="mt">WMS Picking — Multiplayer Local</div>
+      <div class="ms">Dois operadores, mesmo armazém, itens compartilhados.<br>Quem separar mais e mais rápido vence!</div>
+      <div class="name-row">
+        <div class="name-box nb1"><div class="name-label nl1">P1 — Controles: W A S D + F</div><input class="name-input" id="p1-name" maxlength="14" placeholder="Operador 1" value=""></div>
+        <div class="name-box nb2"><div class="name-label nl2">P2 — Controles: ↑↓←→ + ENTER</div><input class="name-input" id="p2-name" maxlength="14" placeholder="Operador 2" value=""></div>
+      </div>
+      <div style="font-size:10px;color:#6a8faa;margin-bottom:4px;font-weight:bold">Modo de picking:</div>
+      <div class="layout-btns">
+        <button class="mbtn sel" data-mode="coop">Cooperativo<br><span style="font-size:9px;color:#6a8faa">dividem os itens</span></button>
+        <button class="mbtn" data-mode="comp">Competitivo<br><span style="font-size:9px;color:#6a8faa">disputam os mesmos</span></button>
+        <button class="mbtn" data-mode="race">Corrida<br><span style="font-size:9px;color:#6a8faa">lista idêntica, vence 1º</span></button>
+      </div>
+      <div style="font-size:10px;color:#6a8faa;margin-bottom:4px;font-weight:bold">Layout:</div>
+      <div class="layout-btns">
+        <button class="lbtn sel" data-layout="0">Layout A</button>
+        <button class="lbtn" data-layout="1">Layout B</button>
+        <button class="lbtn" data-layout="2">Layout C</button>
+      </div>
+      <div style="font-size:10px;color:#6a8faa;margin-bottom:4px;font-weight:bold">Ordem de serviço:</div>
+      <div class="layout-btns">
+        <button class="lbtn sel" data-order="0">OS-001 · URGENTE · 60s</button>
+        <button class="lbtn" data-order="1">OS-002 · ALTA · 120s</button>
+        <button class="lbtn" data-order="2">OS-003 · NORMAL · 180s</button>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:4px;flex-wrap:wrap">
+        <button class="sbtn" id="btn-start">INICIAR PARTIDA</button>
+        <button class="sbtn sm" id="btn-show-rank" style="background:#f0f4f8;color:#1a5276;border-color:#aac4dc">VER RANKING</button>
+      </div>
+      <div id="rank-section" style="display:none;margin-top:10px;background:#f8fafc;border:1px solid #c8d8e8;border-radius:6px;padding:8px">
+        <div style="display:flex;gap:6px;justify-content:center;margin-bottom:6px">
+          <button class="lbtn sel" data-rtab="global">Geral</button>
+          <button class="lbtn" data-rtab="mode">Por modo</button>
+        </div>
+        <div id="rank-body"><div style="color:#6a8faa;font-size:11px;text-align:center;padding:6px">Carregando...</div></div>
+        <div style="text-align:right;margin-top:5px"><button class="sbtn sm red" id="btn-clear">Limpar ranking</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mo" id="mo-end" style="display:none">
+    <div class="mb" style="max-width:440px">
+      <div id="winner-banner" class="winner-banner wd">Partida encerrada!</div>
+      <div class="ms" id="end-body" style="text-align:left"></div>
+      <div id="end-rank" style="margin-bottom:8px"></div>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button class="sbtn green" id="btn-restart">NOVA PARTIDA</button>
+        <button class="sbtn sm" id="btn-end-rank-btn" style="background:#f0f4f8;color:#1a5276;border-color:#aac4dc">VER RANKING</button>
+      </div>
+      <div id="end-rank-full" style="display:none;margin-top:8px;background:#f8fafc;border:1px solid #c8d8e8;border-radius:6px;padding:8px">
+        <div id="end-rank-full-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="controls-hint">
+  <div class="ctrl-box p1b">
+    <strong class="p1col">P1 — Jogador 1</strong><br>
+    <span class="kb">W</span> Cima &nbsp;<span class="kb">S</span> Baixo &nbsp;<span class="kb">A</span> Esq &nbsp;<span class="kb">D</span> Dir<br>
+    <span class="kb">F</span> Confirmar picking &nbsp;<span class="kb">G</span> Reportar erro
+  </div>
+  <div class="ctrl-box p2b">
+    <strong class="p2col">P2 — Jogador 2</strong><br>
+    <span class="kb">↑</span> Cima &nbsp;<span class="kb">↓</span> Baixo &nbsp;<span class="kb">←</span> Esq &nbsp;<span class="kb">→</span> Dir<br>
+    <span class="kb">ENTER</span> Confirmar picking &nbsp;<span class="kb">SHIFT</span> Reportar erro
+  </div>
+</div>
+</div>
+
+<script>
+const canvas=document.getElementById('gc');
+const ctx=canvas.getContext('2d');
+const W=656,H=390,T=32;
+
+const LAYOUTS=[
+  {name:'Corredor único',shelves:[
+    {c:2,r:2,w:3,h:2,z:'A'},{c:6,r:2,w:3,h:2,z:'B'},{c:10,r:2,w:3,h:2,z:'C'},{c:14,r:2,w:3,h:2,z:'D'},
+    {c:2,r:7,w:3,h:2,z:'E'},{c:6,r:7,w:3,h:2,z:'F'},{c:10,r:7,w:3,h:2,z:'G'},{c:14,r:7,w:3,h:2,z:'H'},
+  ],spawn:[{x:7*T,y:5.5*T},{x:12*T,y:5.5*T}]},
+  {name:'Grade dupla',shelves:[
+    {c:1,r:1,w:2,h:3,z:'A'},{c:4,r:1,w:2,h:3,z:'B'},{c:7,r:1,w:2,h:3,z:'C'},{c:10,r:1,w:2,h:3,z:'D'},{c:13,r:1,w:2,h:3,z:'E'},{c:16,r:1,w:2,h:3,z:'F'},
+    {c:1,r:6,w:2,h:3,z:'G'},{c:4,r:6,w:2,h:3,z:'H'},{c:7,r:6,w:2,h:3,z:'I'},{c:10,r:6,w:2,h:3,z:'J'},{c:13,r:6,w:2,h:3,z:'K'},{c:16,r:6,w:2,h:3,z:'L'},
+  ],spawn:[{x:5*T,y:5.5*T},{x:14*T,y:5.5*T}]},
+  {name:'Em U',shelves:[
+    {c:1,r:1,w:2,h:2,z:'A'},{c:1,r:4,w:2,h:2,z:'B'},{c:1,r:7,w:2,h:2,z:'C'},
+    {c:5,r:1,w:2,h:2,z:'D'},{c:5,r:4,w:2,h:2,z:'E'},{c:5,r:7,w:2,h:2,z:'F'},
+    {c:10,r:1,w:2,h:2,z:'G'},{c:10,r:4,w:2,h:2,z:'H'},{c:10,r:7,w:2,h:2,z:'I'},
+    {c:14,r:1,w:2,h:2,z:'J'},{c:14,r:4,w:2,h:2,z:'K'},{c:14,r:7,w:2,h:2,z:'L'},
+    {c:17,r:1,w:2,h:2,z:'M'},{c:17,r:4,w:2,h:2,z:'N'},{c:17,r:7,w:2,h:2,z:'O'},
+  ],spawn:[{x:7*T,y:5.5*T},{x:13*T,y:5.5*T}]},
+];
+
+const ZONE_PALETTES=[
+  {bg:'#dceefb',border:'#5b9fcf',light:'#1a6faa',text:'#0c3a5c'},
+  {bg:'#d5f5e3',border:'#52be80',light:'#1a7a3a',text:'#0a3a1a'},
+  {bg:'#fef9e7',border:'#f0b429',light:'#b7700a',text:'#5a3500'},
+  {bg:'#f4ecf7',border:'#9b59b6',light:'#6c3483',text:'#3a1a5a'},
+  {bg:'#fdebd0',border:'#e59866',light:'#a04000',text:'#5a2000'},
+  {bg:'#d1f2eb',border:'#45b39d',light:'#0e6655',text:'#0a3a30'},
+  {bg:'#fdedec',border:'#e74c3c',light:'#c0392b',text:'#6a1010'},
+  {bg:'#eaf2fb',border:'#3498db',light:'#1a5276',text:'#0a2a4a'},
+];
+
+const ORDERS_DEF=[
+  {id:'OS-001',pri:'U',priLabel:'URGENTE',deadline:60,client:'Cliente A',items:[
+    {sku:'A-01',desc:'Caixa Vermelha',qty:2,zone:'A'},{sku:'B-03',desc:'Frasco Azul',qty:1,zone:'B'},
+    {sku:'C-07',desc:'Pacote Verde',qty:3,zone:'C'},{sku:'D-02',desc:'Caixa Preta',qty:1,zone:'D'},
+  ]},
+  {id:'OS-002',pri:'A',priLabel:'ALTA',deadline:120,client:'Fornecedor X',items:[
+    {sku:'E-11',desc:'Rolo Plástico',qty:4,zone:'E'},{sku:'F-05',desc:'Caixa Grande',qty:2,zone:'F'},
+    {sku:'G-09',desc:'Saco 5kg',qty:1,zone:'G'},{sku:'H-03',desc:'Bobina',qty:2,zone:'H'},
+    {sku:'A-07',desc:'Caixa Pequena',qty:3,zone:'A'},
+  ]},
+  {id:'OS-003',pri:'N',priLabel:'NORMAL',deadline:180,client:'Distribuidora Z',items:[
+    {sku:'B-12',desc:'Kit Montagem',qty:1,zone:'B'},{sku:'C-04',desc:'Palete 10un',qty:2,zone:'C'},
+    {sku:'D-08',desc:'Embalagem M',qty:5,zone:'D'},{sku:'E-01',desc:'Lacre Seg.',qty:3,zone:'E'},
+    {sku:'F-10',desc:'Caixa Iso.',qty:1,zone:'F'},{sku:'G-02',desc:'Saco 2kg',qty:4,zone:'G'},
+  ]},
+];
+
+const P_COLORS=['#2980b9','#c0392b'];
+const P_BODY=['#5dade2','#f1948a'];
+const P_DARK=['#1a5276','#922b21'];
+
+let G={};let keys={};let running=false;let raf=null;let timerInt=null;
+let pickAnim=0;let notifMsg={txt:'',type:'',t:0};
+let selLayout=0,selOrder=0,selMode='coop';
+let rankData=[];let rankTab='global';
+const RANK_KEY='wms-mp-ranking-v1';
+
+async function loadRank(){try{const r=await window.storage.get(RANK_KEY,true);rankData=r?JSON.parse(r.value):[];}catch(e){rankData=[];}}
+async function saveRank(){try{await window.storage.set(RANK_KEY,JSON.stringify(rankData),true);}catch(e){}}
+async function clearRankStore(){rankData=[];try{await window.storage.delete(RANK_KEY,true);}catch(e){}}
+
+function p1Name(){return document.getElementById('p1-name').value.trim()||'Operador 1';}
+function p2Name(){return document.getElementById('p2-name').value.trim()||'Operador 2';}
+
+function zonePal(z){const i=z.charCodeAt(0)-65;return ZONE_PALETTES[i%ZONE_PALETTES.length];}
+function shelfForZone(zone){
+  for(const s of LAYOUTS[selLayout].shelves)if(s.z===zone)return s;
+  return LAYOUTS[selLayout].shelves[0];
+}
+
+function initGame(){
+  const lay=LAYOUTS[selLayout];
+  const ordDef=ORDERS_DEF[selOrder];
+  const makeItems=()=>ordDef.items.map(it=>({...it,shelf:shelfForZone(it.zone),picked:false,pickedBy:-1}));
+
+  let sharedItems, p1Items, p2Items;
+  if(selMode==='coop'||selMode==='comp'){
+    sharedItems=makeItems();p1Items=sharedItems;p2Items=sharedItems;
+  } else {
+    p1Items=makeItems();p2Items=makeItems();sharedItems=null;
+  }
+
+  G={
+    layout:selLayout,mode:selMode,ordDef,
+    sharedItems,p1Items,p2Items,
+    players:[
+      {x:lay.spawn[0].x,y:lay.spawn[0].y,dir:1,wf:0,moving:false,score:0,errors:0,penalty:0,cdConfirm:0,cdWrong:0,dist:0,name:p1Name(),done:false},
+      {x:lay.spawn[1].x,y:lay.spawn[1].y,dir:-1,wf:0,moving:false,score:0,errors:0,penalty:0,cdConfirm:0,cdWrong:0,dist:0,name:p2Name(),done:false},
+    ],
+    elapsed:0,deadlineLeft:ordDef.deadline,finished:false,winner:-1,
+  };
+  updateHUD();
+}
+
+function getActiveForPlayer(pid){
+  const items=pid===0?G.p1Items:G.p2Items;
+  if(selMode==='coop'||selMode==='comp'){
+    return items.filter(i=>!i.picked);
+  }
+  return items.filter(i=>!i.picked);
+}
+
+function nearItem(player,item){
+  const s=item.shelf;
+  const cx=(s.c+s.w/2)*T,cy=(s.r+s.h/2)*T;
+  return Math.sqrt((player.x-cx)**2+(player.y-cy)**2)<T*2.2;
+}
+
+function showNotif(txt,type,dur=1600){notifMsg={txt,type,t:dur};}
+
+function tryPick(pid){
+  const p=G.players[pid];
+  if(p.cdConfirm>0)return;
+  const active=getActiveForPlayer(pid);
+  const near=active.find(it=>nearItem(p,it));
+  if(!near){p.errors++;p.penalty+=50;showNotif(`P${pid+1}: Não está no local!`,'err');updateHUD();return;}
+  if(selMode==='comp'&&near.pickedBy!==-1&&near.pickedBy!==pid){
+    showNotif(`P${pid+1}: Item já coletado por P${near.pickedBy+1}!`,'err');return;
+  }
+  near.picked=true;near.pickedBy=pid;
+  p.score+=100;p.cdConfirm=80;
+  const type=pid===0?'ok1':'ok2';
+  showNotif(`P${pid+1}: ${near.sku} separado!`,type);
+  checkWin();updateHUD();
+}
+
+function tryError(pid){
+  const p=G.players[pid];
+  if(p.cdWrong>0)return;
+  p.errors++;p.penalty+=30;p.cdWrong=90;
+  showNotif(`P${pid+1}: Erro registrado!`,'err');updateHUD();
+}
+
+function checkWin(){
+  if(G.finished)return;
+  if(selMode==='race'){
+    const p1done=G.p1Items.every(i=>i.picked);
+    const p2done=G.p2Items.every(i=>i.picked);
+    if(p1done&&!p2done){G.finished=true;G.winner=0;setTimeout(endGame,600);}
+    else if(p2done&&!p1done){G.finished=true;G.winner=1;setTimeout(endGame,600);}
+    else if(p1done&&p2done){G.finished=true;G.winner=-1;setTimeout(endGame,600);}
+  } else {
+    const allDone=G.sharedItems.every(i=>i.picked);
+    if(allDone){G.finished=true;setTimeout(endGame,600);}
+  }
+}
+
+async function endGame(){
+  running=false;clearInterval(timerInt);
+  const p1=G.players[0],p2=G.players[1];
+  const p1final=Math.max(0,p1.score-p1.penalty);
+  const p2final=Math.max(0,p2.score-p2.penalty);
+  const tBonus=Math.round(Math.max(0,G.deadlineLeft)*2);
+  let winnerIdx=-1;
+  if(selMode==='race') winnerIdx=G.winner;
+  else winnerIdx=p1final>p2final?0:p2final>p1final?1:-1;
+  const m=String(Math.floor(G.elapsed/60)).padStart(2,'0');
+  const s=String(G.elapsed%60).padStart(2,'0');
+  const p1items=G.p1Items.filter(i=>i.pickedBy===0).length;
+  const p2items=G.p2Items?G.p2Items.filter(i=>i.pickedBy===1).length:(G.sharedItems||[]).filter(i=>i.pickedBy===1).length;
+  const banner=document.getElementById('winner-banner');
+  if(winnerIdx===0){banner.className='winner-banner w1';banner.textContent=`VENCEDOR: ${p1.name}!`;}
+  else if(winnerIdx===1){banner.className='winner-banner w2';banner.textContent=`VENCEDOR: ${p2.name}!`;}
+  else{banner.className='winner-banner wd';banner.textContent='EMPATE!';}
+  const p1acc=p1.errors+p1items>0?Math.round(p1items/(p1.errors+p1items)*100):100;
+  const p2acc=p2.errors+p2items>0?Math.round(p2items/(p2.errors+p2items)*100):100;
+  document.getElementById('end-body').innerHTML=
+    `<table style="width:100%;font-size:11px;border-collapse:collapse">
+    <tr><th style="text-align:left;padding:3px 6px;color:#1a5276">Métrica</th><th style="padding:3px 6px;color:#2980b9">${p1.name}</th><th style="padding:3px 6px;color:#c0392b">${p2.name}</th></tr>
+    <tr style="background:#f8fafc"><td style="padding:3px 6px;color:#6a8faa">Score</td><td style="text-align:center;font-weight:bold;color:#2980b9">${p1final}</td><td style="text-align:center;font-weight:bold;color:#c0392b">${p2final}</td></tr>
+    <tr><td style="padding:3px 6px;color:#6a8faa">Itens separados</td><td style="text-align:center">${p1items}</td><td style="text-align:center">${p2items}</td></tr>
+    <tr style="background:#f8fafc"><td style="padding:3px 6px;color:#6a8faa">Erros</td><td style="text-align:center">${p1.errors}</td><td style="text-align:center">${p2.errors}</td></tr>
+    <tr><td style="padding:3px 6px;color:#6a8faa">Acurácia</td><td style="text-align:center">${p1acc}%</td><td style="text-align:center">${p2acc}%</td></tr>
+    <tr style="background:#f8fafc"><td style="padding:3px 6px;color:#6a8faa">Distância</td><td style="text-align:center">${Math.round(p1.dist*0.05)}m</td><td style="text-align:center">${Math.round(p2.dist*0.05)}m</td></tr>
+    <tr><td style="padding:3px 6px;color:#6a8faa">Tempo</td><td style="text-align:center" colspan="2">${m}:${s}</td></tr>
+    </table>`;
+  await loadRank();
+  const ts=Date.now();
+  const entries=[
+    {name:p1.name,score:p1final,mode:selMode,orderId:G.ordDef.id,items:p1items,accuracy:p1acc,elapsed:G.elapsed,won:winnerIdx===0,ts},
+    {name:p2.name,score:p2final,mode:selMode,orderId:G.ordDef.id,items:p2items,accuracy:p2acc,elapsed:G.elapsed,won:winnerIdx===1,ts:ts+1},
+  ];
+  rankData.push(...entries);rankData.sort((a,b)=>b.score-a.score);
+  if(rankData.length>300)rankData=rankData.slice(0,300);
+  await saveRank();
+  const top5=[...rankData].slice(0,5);
+  document.getElementById('end-rank').innerHTML=buildRankTable(top5,[p1.name,p2.name]);
+  document.getElementById('mo-end').style.display='flex';
+}
+
+function medStr(i){
+  if(i===0)return'<span style="color:#d4ac0d;font-weight:bold">1</span>';
+  if(i===1)return'<span style="color:#888;font-weight:bold">2</span>';
+  if(i===2)return'<span style="color:#cd7f32;font-weight:bold">3</span>';
+  return`<span style="color:#6a8faa">${i+1}</span>`;
+}
+
+function modeLabel(m){return{coop:'Coop',comp:'Compet.',race:'Corrida'}[m]||m;}
+
+function buildRankTable(entries,highlights){
+  if(!entries||!entries.length)return'<div style="color:#6a8faa;font-size:11px;text-align:center;padding:6px">Nenhuma pontuação ainda!</div>';
+  let h='<table class="rank-table"><thead><tr><th>#</th><th>Operador</th><th>Score</th><th>Modo</th><th>OS</th><th>Ac.</th><th>Itens</th></tr></thead><tbody>';
+  entries.forEach((e,i)=>{
+    const hl=highlights&&highlights.includes(e.name);
+    const rc=i===0?'gold':i===1?'silver':i===2?'bronze':hl?'me1':'';
+    h+=`<tr class="${rc}"><td>${medStr(i)}</td><td style="${hl?'font-weight:bold':''}">${e.name}</td><td style="color:#1a5276;font-weight:bold">${e.score}</td><td>${modeLabel(e.mode)}</td><td>${e.orderId}</td><td>${e.accuracy}%</td><td>${e.items}</td></tr>`;
+  });
+  return h+'</tbody></table>';
+}
+
+async function renderRank(elId){
+  await loadRank();
+  const el=document.getElementById(elId);if(!el)return;
+  let data=[...rankData].sort((a,b)=>b.score-a.score);
+  el.innerHTML=buildRankTable(data.slice(0,15),[p1Name(),p2Name()]);
+}
+
+function isBlocked(nx,ny,pidSelf,players){
+  const m=9;
+  for(const s of LAYOUTS[G.layout].shelves){
+    if(nx+m>s.c*T&&nx-m<(s.c+s.w)*T&&ny+m>s.r*T&&ny-m<(s.r+s.h)*T)return true;
+  }
+  if(nx<14||nx>W-14||ny<14||ny>H-14)return true;
+  for(let i=0;i<players.length;i++){
+    if(i===pidSelf)continue;
+    const op=players[i];
+    if(Math.abs(nx-op.x)<16&&Math.abs(ny-op.y)<18)return true;
+  }
+  return false;
+}
+
+function updateHUD(){
+  const p1=G.players[0],p2=G.players[1];
+  document.getElementById('p1-name-hud').textContent=p1.name;
+  document.getElementById('p2-name-hud').textContent=p2.name;
+  const s1=Math.max(0,p1.score-p1.penalty),s2=Math.max(0,p2.score-p2.penalty);
+  document.getElementById('p1-score-hud').textContent=s1+' pts';
+  document.getElementById('p2-score-hud').textContent=s2+' pts';
+  const mx=Math.max(s1+s2,1);
+  document.getElementById('p1-bar').style.width=Math.round(s1/mx*100)+'%';
+  document.getElementById('p2-bar').style.width=Math.round(s2/mx*100)+'%';
+  const items=G.sharedItems||G.p1Items||[];
+  const tot=items.length;
+  const p1done=(G.p1Items||[]).filter(i=>i.pickedBy===0).length;
+  const p2done=(G.sharedItems?G.sharedItems:G.p2Items||[]).filter(i=>i.pickedBy===1).length;
+  document.getElementById('p1-items').textContent=p1done+'/'+tot;
+  document.getElementById('p2-items').textContent=p2done+'/'+tot;
+  document.getElementById('p1-errors').textContent=p1.errors;
+  document.getElementById('p2-errors').textContent=p2.errors;
+  const dl=G.deadlineLeft,dlPct=Math.max(0,dl/G.ordDef.deadline*100);
+  const dlEl=document.getElementById('h-deadline');
+  dlEl.className='hv'+(dlPct>50?' ok':dlPct>20?' warn':' danger');
+  dlEl.textContent=Math.ceil(dl)+'s';
+  const allItems=G.sharedItems||G.p1Items;
+  const active1=allItems.filter(i=>!i.picked);
+  document.getElementById('p1-wms').textContent=active1.length?`Próximo: ${active1[0].sku} — Zona ${active1[0].zone}`:'Todos separados!';
+  document.getElementById('p2-wms').textContent=active1.length?`Restam ${active1.length} itens`:'Concluído!';
+  const ul=document.getElementById('p1-list');ul.innerHTML='';
+  allItems.forEach(it=>{
+    const li=document.createElement('li');
+    const by=it.pickedBy;
+    li.className='oi'+(it.picked?(by===0?' done active1':' done active2'):' oi');
+    li.innerHTML=`<span class="dot"></span>${it.sku} x${it.qty}${it.picked?` <span style="font-size:9px">(P${by+1})</span>`:''}`;
+    ul.appendChild(li);
+  });
+}
+
+function drawShelf(s){
+  const pal=zonePal(s.z);
+  const sx=s.c*T,sy=s.r*T,sw=s.w*T,sh=s.h*T;
+  ctx.fillStyle=pal.bg;ctx.strokeStyle=pal.border;ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.roundRect(sx+1,sy+1,sw-2,sh-2,4);ctx.fill();ctx.stroke();
+  ctx.fillStyle=pal.border;
+  ctx.fillRect(sx+3,sy+3,sw-6,5);
+  ctx.fillRect(sx+3,sy+sh/2-2,sw-6,4);
+  ctx.fillRect(sx+3,sy+sh-8,sw-6,5);
+  for(let col=0;col<s.w;col++){
+    const bx=sx+col*T+5,by=sy+6,bw=T-10,bh=sh/2-10;
+    ctx.fillStyle=pal.bg;ctx.strokeStyle=pal.border;ctx.lineWidth=0.7;
+    ctx.fillRect(bx,by,bw,bh);ctx.strokeRect(bx,by,bw,bh);
+    ctx.fillStyle=pal.text;ctx.fillRect(bx+2,by+bh-6,bw-4,3);
+    const by2=sy+sh/2+2;
+    ctx.fillStyle=pal.bg;ctx.fillRect(bx,by2,bw,bh-2);ctx.strokeRect(bx,by2,bw,bh-2);
+    ctx.fillStyle=pal.text;ctx.fillRect(bx+2,by2+bh-8,bw-4,3);
+  }
+  ctx.fillStyle=pal.light;ctx.font='bold 9px Courier New';ctx.textAlign='center';
+  ctx.fillText(s.z,sx+sw/2,sy+sh+11);
+}
+
+function drawPerson(x,y,dir,wf,moving,pid){
+  const f=moving?Math.floor(wf/8)%4:0;
+  const ll=moving?Math.sin(wf*0.2)*5:0;
+  const rl=moving?-Math.sin(wf*0.2)*5:0;
+  ctx.save();
+  ctx.fillStyle=P_DARK[pid];ctx.beginPath();ctx.ellipse(x,y-12,5,5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=P_BODY[pid];ctx.beginPath();ctx.ellipse(x,y-12,3.5,3.5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=P_COLORS[pid];ctx.fillRect(x-5,y-7,10,7);
+  ctx.fillStyle=P_DARK[pid];ctx.fillRect(x-5,y-2,10,4);
+  ctx.fillStyle=P_COLORS[pid];ctx.fillRect(x-8,y-6,3,7);ctx.fillRect(x+5,y-6,3,7);
+  ctx.fillStyle='#d4ac0d';
+  ctx.fillRect(x-4,y+3,4,8+ll);ctx.fillRect(x+1,y+3,4,8+rl);
+  ctx.fillStyle='#2c3e50';ctx.fillRect(x-5,y+11+ll,5,3);ctx.fillRect(x+1,y+11+rl,5,3);
+  ctx.fillStyle='#fff';ctx.font='bold 7px Courier New';ctx.textAlign='center';
+  ctx.fillText('P'+(pid+1),x,y-8);
+  ctx.restore();
+}
+
+function drawPickLights(){
+  const allItems=G.sharedItems||G.p1Items;
+  const active=allItems.filter(i=>!i.picked);
+  pickAnim=(pickAnim+1)%60;
+  const pulse=0.4+0.6*Math.abs(Math.sin(pickAnim/60*Math.PI*2));
+  for(const item of allItems){
+    const s=item.shelf;
+    const lx=(s.c+s.w/2)*T,ly=(s.r+s.h/2)*T;
+    const pal=zonePal(s.z);
+    if(item.picked){
+      const col=item.pickedBy===0?P_COLORS[0]:P_COLORS[1];
+      ctx.save();ctx.globalAlpha=0.45;ctx.fillStyle=col;
+      ctx.beginPath();ctx.arc(lx,ly,5,0,Math.PI*2);ctx.fill();ctx.restore();
+      continue;
+    }
+    const isNext=active.length>0&&active[0].sku===item.sku;
+    ctx.save();ctx.globalAlpha=isNext?0.22*pulse:0.1;
+    ctx.fillStyle=pal.light;ctx.beginPath();ctx.arc(lx,ly,T*1.4,0,Math.PI*2);ctx.fill();ctx.restore();
+    ctx.save();ctx.globalAlpha=isNext?pulse:0.35;
+    ctx.fillStyle=pal.light;ctx.strokeStyle='#fff';ctx.lineWidth=isNext?1.5:1;
+    ctx.beginPath();ctx.arc(lx,ly,isNext?9:5,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
+    for(let pid=0;pid<2;pid++){
+      const p=G.players[pid];
+      if(!nearItem(p,item))continue;
+      ctx.save();
+      ctx.fillStyle='rgba(255,255,255,0.95)';ctx.strokeStyle=P_COLORS[pid];ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.roundRect(lx-52,ly-T-18,104,32,4);ctx.fill();ctx.stroke();
+      ctx.fillStyle=P_COLORS[pid];ctx.font='bold 9px Courier New';ctx.textAlign='center';
+      ctx.fillText(item.sku+' x'+item.qty+' — P'+(pid+1),lx,ly-T-6);
+      ctx.fillStyle='#3a5a7a';ctx.font='8px Courier New';ctx.fillText(item.desc,lx,ly-T+6);ctx.restore();
+    }
+  }
+  for(let pid=0;pid<2;pid++){
+    const p=G.players[pid];
+    const nearest=active.find(i=>!nearItem(p,i)&&active.length>0);
+    if(nearest&&active.length>0){
+      const tgt=active[0];
+      const s=tgt.shelf;
+      const tx=(s.c+s.w/2)*T,ty=(s.r+s.h/2)*T;
+      const dx=tx-p.x,dy=ty-p.y,dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist>60){
+        const pal=zonePal(s.z);
+        const ax=p.x+(dx/dist)*38,ay=p.y+(dy/dist)*38,angle=Math.atan2(dy,dx);
+        ctx.save();ctx.globalAlpha=0.28+0.28*pulse;ctx.strokeStyle=P_COLORS[pid];ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(p.x+(dx/dist)*22,p.y+(dy/dist)*22);ctx.lineTo(ax,ay);
+        ctx.lineTo(ax-Math.cos(angle-.4)*8,ay-Math.sin(angle-.4)*8);
+        ctx.moveTo(ax,ay);ctx.lineTo(ax-Math.cos(angle+.4)*8,ay-Math.sin(angle+.4)*8);
+        ctx.stroke();ctx.restore();
+      }
+    }
+  }
+}
+
+function drawGame(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#dce8f4';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#c5d8e8';ctx.lineWidth=0.5;
+  for(let c=0;c<Math.ceil(W/T);c++){ctx.beginPath();ctx.moveTo(c*T,0);ctx.lineTo(c*T,H);ctx.stroke();}
+  for(let r=0;r<Math.ceil(H/T);r++){ctx.beginPath();ctx.moveTo(0,r*T);ctx.lineTo(W,r*T);ctx.stroke();}
+  ctx.fillStyle='#cddcee';ctx.fillRect(0,4.5*T,W,1.5*T);
+  for(const s of LAYOUTS[G.layout].shelves)drawShelf(s);
+  drawPickLights();
+  for(let pid=0;pid<2;pid++){
+    const p=G.players[pid];drawPerson(p.x,p.y,p.dir,p.wf,p.moving,pid);
+  }
+  if(notifMsg.t>0){
+    ctx.save();
+    const colors={err:'#fadbd8',ok1:'#d6eaf8',ok2:'#fadbd8',gold:'#fef9e7'};
+    const borders={err:'#e74c3c',ok1:'#2980b9',ok2:'#c0392b',gold:'#d4ac0d'};
+    const texts={err:'#c0392b',ok1:'#1a5276',ok2:'#922b21',gold:'#7d6608'};
+    const tp=notifMsg.type;
+    ctx.fillStyle=colors[tp]||'#f8fafc';
+    ctx.strokeStyle=borders[tp]||'#b8cfe0';ctx.lineWidth=1.5;
+    const tw=ctx.measureText(notifMsg.txt).width+24;
+    ctx.beginPath();ctx.roundRect(W/2-tw/2,6,tw,22,5);ctx.fill();ctx.stroke();
+    ctx.fillStyle=texts[tp]||'#1a5276';ctx.font='bold 10px Courier New';ctx.textAlign='center';
+    ctx.fillText(notifMsg.txt,W/2,20);ctx.restore();
+  }
+  const s1=Math.max(0,G.players[0].score-G.players[0].penalty);
+  const s2=Math.max(0,G.players[1].score-G.players[1].penalty);
+  ctx.fillStyle='rgba(220,232,244,0.88)';ctx.fillRect(0,H-14,W,14);
+  ctx.fillStyle='#2980b9';ctx.font='8px Courier New';ctx.textAlign='left';
+  ctx.fillText(G.players[0].name+': '+s1+' pts',8,H-4);
+  ctx.fillStyle='#c0392b';ctx.textAlign='right';
+  ctx.fillText(G.players[1].name+': '+s2+' pts',W-8,H-4);
+  ctx.fillStyle='#6a8faa';ctx.textAlign='center';
+  ctx.fillText({coop:'Cooperativo',comp:'Competitivo',race:'Corrida'}[selMode]||'',W/2,H-4);
+}
+
+function gameLoop(){
+  if(!running)return;
+  const spd=2.5;
+  const cfg=[
+    {up:'w',down:'s',left:'a',right:'d',pid:0},
+    {up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',pid:1},
+  ];
+  for(const c of cfg){
+    const p=G.players[c.pid];
+    let dx=0,dy=0;
+    if(keys[c.up]||keys[c.up.toUpperCase()])dy-=spd;
+    if(keys[c.down]||keys[c.down.toUpperCase()])dy+=spd;
+    if(keys[c.left]||keys[c.left.toUpperCase()]){dx-=spd;p.dir=-1;}
+    if(keys[c.right]||keys[c.right.toUpperCase()]){dx+=spd;p.dir=1;}
+    if(dx&&dy){dx*=0.707;dy*=0.707;}
+    p.moving=(dx!==0||dy!==0);
+    if(p.moving)p.wf++;
+    const nx=p.x+dx,ny=p.y+dy;
+    const px=p.x,py=p.y;
+    if(!isBlocked(nx,p.y,c.pid,G.players))p.x=nx;
+    if(!isBlocked(p.x,ny,c.pid,G.players))p.y=ny;
+    p.dist+=Math.sqrt((p.x-px)**2+(p.y-py)**2);
+    if(p.cdConfirm>0)p.cdConfirm--;
+    if(p.cdWrong>0)p.cdWrong--;
+  }
+  if(notifMsg.t>0)notifMsg.t-=16.7;
+  drawGame();
+  if(!G.deadlineLeft&&!G.finished){G.finished=true;endGame();}
+  raf=requestAnimationFrame(gameLoop);
+}
+
+document.addEventListener('keydown',e=>{
+  keys[e.key]=true;
+  if(!running)return;
+  if(e.key==='f'||e.key==='F'){e.preventDefault();tryPick(0);}
+  if(e.key==='g'||e.key==='G'){e.preventDefault();tryError(0);}
+  if(e.key==='Enter'){e.preventDefault();tryPick(1);}
+  if(e.key==='Shift'){e.preventDefault();tryError(1);}
+});
+document.addEventListener('keyup',e=>keys[e.key]=false);
+
+document.querySelectorAll('.lbtn[data-layout]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.lbtn[data-layout]').forEach(x=>x.classList.remove('sel'));
+  b.classList.add('sel');selLayout=parseInt(b.dataset.layout);
+}));
+document.querySelectorAll('.lbtn[data-order]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.lbtn[data-order]').forEach(x=>x.classList.remove('sel'));
+  b.classList.add('sel');selOrder=parseInt(b.dataset.order);
+}));
+document.querySelectorAll('.mbtn[data-mode]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.mbtn[data-mode]').forEach(x=>x.classList.remove('sel'));
+  b.classList.add('sel');selMode=b.dataset.mode;
+}));
+document.querySelectorAll('.lbtn[data-rtab]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.lbtn[data-rtab]').forEach(x=>x.classList.remove('sel'));
+  b.classList.add('sel');rankTab=b.dataset.rtab;renderRank('rank-body');
+}));
+
+document.getElementById('btn-show-rank').addEventListener('click',async()=>{
+  const sec=document.getElementById('rank-section');
+  if(sec.style.display==='none'){sec.style.display='block';await renderRank('rank-body');}
+  else sec.style.display='none';
+});
+document.getElementById('btn-clear').addEventListener('click',async()=>{
+  if(confirm('Limpar todo o ranking?')){await clearRankStore();renderRank('rank-body');}
+});
+document.getElementById('btn-end-rank-btn').addEventListener('click',async()=>{
+  const sec=document.getElementById('end-rank-full');
+  if(sec.style.display==='none'){sec.style.display='block';await loadRank();document.getElementById('end-rank-full-body').innerHTML=buildRankTable([...rankData].sort((a,b)=>b.score-a.score).slice(0,15),[p1Name(),p2Name()]);}
+  else sec.style.display='none';
+});
+
+document.getElementById('btn-start').addEventListener('click',()=>{
+  document.getElementById('mo-start').style.display='none';
+  initGame();running=true;
+  timerInt=setInterval(()=>{
+    if(!running)return;
+    G.elapsed++;G.deadlineLeft=Math.max(0,G.ordDef.deadline-G.elapsed);
+    const m=String(Math.floor(G.elapsed/60)).padStart(2,'0'),s=String(G.elapsed%60).padStart(2,'0');
+    document.getElementById('h-timer').textContent=m+':'+s;
+    if(G.deadlineLeft<=10&&G.deadlineLeft>0)showNotif('PRAZO EXPIRANDO! '+Math.ceil(G.deadlineLeft)+'s','err');
+    if(G.deadlineLeft<=0&&!G.finished){G.finished=true;endGame();}
+    updateHUD();
+  },1000);
+  gameLoop();
+});
+document.getElementById('btn-restart').addEventListener('click',()=>{
+  clearInterval(timerInt);cancelAnimationFrame(raf);running=false;
+  document.getElementById('mo-end').style.display='none';
+  document.getElementById('end-rank-full').style.display='none';
+  document.getElementById('mo-start').style.display='flex';
+});
+
+ctx.fillStyle='#dce8f4';ctx.fillRect(0,0,W,H);
+loadRank();
+</script>
